@@ -1,0 +1,175 @@
+= CrewAI Konfiguration
+:doctype: article
+:source-highlighter: highlight.js
+:toc: left
+:toclevels: 3
+:sectnums:
+:imagesdir: images
+
+== Übersicht
+
+Dieses Dokument beschreibt die Konfiguration und Verwendung der CrewAI-Bibliothek im `latest_ai_developmnet`-Projekt. Die Konfiguration ermöglicht die Ausführung von KI-Agenten mit Anthropic Claude als LLM-Provider und speichert das Ergebnis in einer Markdown-Datei.
+
+== Umgebungskonfiguration
+
+=== Umgebungsvariablen
+
+Die Anwendung verwendet folgende Umgebungsvariablen, die in der `.env`-Datei definiert sind:
+
+[source,bash]
+----
+MODEL=claude-3-5-sonnet-20240620
+ANTHROPIC_API_KEY=<API-Schlüssel>
+SERPAPI_API_KEY=<API-Schlüssel>
+----
+
+Diese Variablen werden mit `python-dotenv` geladen und für die Konfiguration des LLM verwendet.
+
+== LLM-Konfiguration
+
+=== Benutzerdefinierte Anthropic Claude Integration
+
+Die Anwendung verwendet eine benutzerdefinierte LLM-Implementierung für Anthropic Claude. Diese Implementierung befindet sich in der Datei `llm_config.py` und ermöglicht eine direkte Integration mit der Anthropic API:
+
+[source,python]
+----
+from typing import Any, Dict, List, Optional
+from crewai.llm import BaseLLM
+import anthropic
+
+class CustomAnthropicLLM(BaseLLM):
+    def __init__(self, model: str, api_key: Optional[str] = None):
+        self.model = model
+        self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+        self.client = anthropic.Anthropic(api_key=self.api_key)
+    
+    def call(self, prompt: str, **kwargs: Any) -> str:
+        # Implementierung für einfache Prompt-Anfragen
+        response = self.client.messages.create(
+            model=self.model,
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=4000
+        )
+        return response.content[0].text
+        
+    def chat(self, messages: List[Dict[str, str]], **kwargs: Any) -> str:
+        # Implementierung für Chat-basierte Anfragen
+        # Konvertiert die Nachrichten in das Anthropic-Format
+        anthropic_messages = []
+        for message in messages:
+            role = "user" if message["role"] == "user" else "assistant"
+            anthropic_messages.append({
+                "role": role,
+                "content": message["content"]
+            })
+        
+        response = self.client.messages.create(
+            model=self.model,
+            messages=anthropic_messages,
+            max_tokens=4000
+        )
+        return response.content[0].text
+----
+
+=== Konfiguration in main.py
+
+Die benutzerdefinierte LLM-Implementierung wird in der `main.py`-Datei konfiguriert und verwendet:
+
+[source,python]
+----
+from latest_ai_developmnet.llm_config import CustomAnthropicLLM
+
+# API-Schlüssel aus der .env-Datei laden
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+MODEL = os.getenv("MODEL", "claude-3-5-sonnet-20240620")
+
+# Konfiguriere das benutzerdefinierte LLM mit Anthropic
+llm = CustomAnthropicLLM(
+    model=MODEL,
+    api_key=ANTHROPIC_API_KEY
+)
+----
+
+== Crew-Konfiguration
+
+=== Crew-Definition
+
+Die Crew wird in der `crew.py`-Datei definiert und akzeptiert ein LLM als Parameter:
+
+[source,python]
+----
+@crew
+def crew(self, llm=None) -> Crew:
+    """Creates the LatestAiDevelopmnet crew"""
+    return Crew(
+        agents=self.agents,
+        tasks=self.tasks,
+        process=Process.sequential,
+        verbose=True,
+        output_file="final-result.md",  # Speichert das finale Resultat in dieser Datei
+        llm=llm,  # Verwende das übergebene LLM
+    )
+----
+
+=== Ausführung der Crew
+
+Die Ausführung der Crew erfolgt in der `main.py`-Datei:
+
+[source,python]
+----
+def run():
+    """
+    Run the crew.
+    """
+    inputs = {
+        'topic': 'OpenSource AI Agent Frameworks',
+        'current_year': str(datetime.now().year)
+    }
+    
+    try:
+        # Übergebe das LLM direkt bei der Erstellung der Crew
+        crew_instance = LatestAiDevelopmnet().crew(llm=llm)
+        crew_instance.kickoff(inputs=inputs)
+    except Exception as e:
+        raise Exception(f"An error occurred while running the crew: {e}")
+----
+
+== Ausgabe
+
+Die Ergebnisse der Crew-Ausführung werden in der Datei `report.md` im Hauptverzeichnis des Projekts gespeichert, wie in der `reporting_task`-Methode definiert:
+
+[source,python]
+----
+@task
+def reporting_task(self) -> Task:
+    return Task(
+        config=self.tasks_config['reporting_task'],
+        output_file='report.md'
+    )
+----
+
+Diese Datei enthält die Zusammenfassung der Arbeit der Agenten.
+
+== Abhängigkeiten
+
+Folgende Python-Pakete werden benötigt:
+
+* `crewai`
+* `python-dotenv`
+* `anthropic`
+
+== Ausführung
+
+Die Anwendung kann mit folgendem Befehl ausgeführt werden:
+
+[source,bash]
+----
+uv run run_crew
+----
+
+Oder alternativ:
+
+[source,bash]
+----
+.venv/bin/uv run run_crew
+----
