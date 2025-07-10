@@ -11,20 +11,8 @@ from latest_ai_developmnet.crew import LatestAiDevelopmnet
 # Load environment variables from .env file
 load_dotenv()
 
-# API-Schlüssel aus der .env-Datei laden
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-SERPAPI_API_KEY = os.getenv("SERPAPI_API_KEY")
-MODEL = os.getenv("MODEL", "claude-3-5-sonnet-20240620")
-
-# Umgebungsvariablen setzen
-os.environ["ANTHROPIC_API_KEY"] = ANTHROPIC_API_KEY
-os.environ["SERPAPI_API_KEY"] = SERPAPI_API_KEY
-
 # Konfiguriere das benutzerdefinierte LLM mit Anthropic
-llm = CustomAnthropicLLM(
-    model=MODEL,
-    api_key=ANTHROPIC_API_KEY
-)
+llm = CustomAnthropicLLM()
 
 warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 

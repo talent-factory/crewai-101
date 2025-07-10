@@ -10,7 +10,7 @@ class CustomAnthropicLLM(BaseLLM):
     """
     Benutzerdefinierte Implementierung für Anthropic Claude LLM.
     """
-    def __init__(self, model: str, api_key: Optional[str] = None):
+    def __init__(self, model: Optional[str] = None, api_key: Optional[str] = None):
         """
         Initialisiert das Anthropic Claude LLM.
         
@@ -18,7 +18,7 @@ class CustomAnthropicLLM(BaseLLM):
             model: Das zu verwendende Modell (z.B. "claude-3-5-sonnet-20240620")
             api_key: Der API-Schlüssel für Anthropic (optional, wird aus der Umgebung geladen, wenn nicht angegeben)
         """
-        self.model = model
+        self.model = model or os.getenv("MODEL", "claude-3-5-sonnet-20240620")
         self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
         self.client = anthropic.Anthropic(api_key=self.api_key)
     
