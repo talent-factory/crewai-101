@@ -1,57 +1,91 @@
-# LatestAiDevelopmnet Crew
+# CrewAI Research & Reporting System
 
-Welcome to the LatestAiDevelopmnet Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+Ein Multi-Agenten-KI-System basierend auf [crewAI](https://crewai.com), das Anthropic Claude als LLM verwendet, um automatisierte Recherchen durchzuführen und detaillierte Berichte zu erstellen.
 
-## Installation
+## Features
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+- **Multi-Agenten-System**: Spezialisierte Agenten für Recherche und Berichterstattung
+- **Anthropic Claude Integration**: Benutzerdefinierte LLM-Implementierung für Claude
+- **YAML-Konfiguration**: Einfache Konfiguration von Agenten und Tasks
+- **Automatische Berichtserstellung**: Generiert Markdown-Berichte basierend auf Recherchen
 
-First, if you haven't already, install uv:
+## Schnellstart
 
-```bash
-pip install uv
-```
+### Voraussetzungen
 
-Next, navigate to your project directory and install the dependencies:
+- Python >=3.10 <3.14
+- [UV](https://docs.astral.sh/uv/) für Dependency Management
 
-(Optional) Lock the dependencies and install them by using the CLI command:
+### Installation
 
-```bash
-crewai install
-```
+1. UV installieren (falls noch nicht vorhanden):
 
-### Customizing
+    ```bash
+    pip install uv
+    ```
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
+2. Dependencies installieren:
 
-- Modify `src/latest_ai_developmnet/config/agents.yaml` to define your agents
-- Modify `src/latest_ai_developmnet/config/tasks.yaml` to define your tasks
-- Modify `src/latest_ai_developmnet/crew.py` to add your own logic, tools and specific args
-- Modify `src/latest_ai_developmnet/main.py` to add custom inputs for your agents and tasks
+    ```bash
+    crewai install
+    ```
 
-## Running the Project
+3. Umgebungsvariablen konfigurieren:
 
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
+    Erstelle eine `.env` Datei im Projektverzeichnis:
+
+    ```bash
+    MODEL=claude-3-5-sonnet-20240620
+    ANTHROPIC_API_KEY=<dein-api-key>
+    SERPAPI_API_KEY=<dein-api-key>
+    ```
+
+### Ausführung
 
 ```bash
 crewai run
 ```
 
-This command initializes the latest-ai-developmnet Crew, assembling the agents and assigning them tasks as defined in your configuration.
+Das System generiert einen Bericht über "OpenSource AI Agent Frameworks" und speichert ihn als `report.md`.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+## Projektstruktur
 
-## Understanding Your Crew
+```text
+.
+├── src/latest_ai_developmnet/
+│   ├── config/
+│   │   ├── agents.yaml          # Agent-Definitionen
+│   │   └── tasks.yaml           # Task-Definitionen
+│   ├── tools/
+│   │   └── custom_tool.py       # Benutzerdefinierte Tools
+│   ├── crew.py                  # Crew-Konfiguration
+│   ├── llm_config.py            # Anthropic Claude Integration
+│   └── main.py                  # Einstiegspunkt
+├── docs/
+│   └── crew_konfiguration.adoc  # Detaillierte Dokumentation
+├── knowledge/                   # Knowledge Base
+└── tests/                       # Tests
+```
 
-The latest-ai-developmnet Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+## Agenten
 
-## Support
+### Researcher
 
-For support, questions, or feedback regarding the LatestAiDevelopmnet Crew or crewAI.
+Führt Recherchen zu einem gegebenen Thema durch und sammelt relevante Informationen.
 
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+### Reporting Analyst
 
-Let's create wonders together with the power and simplicity of crewAI.
+Erstellt detaillierte Berichte basierend auf den Rechercheergebnissen.
+
+## Konfiguration
+
+Details zur Anpassung von Agenten, Tasks und LLM-Konfiguration findest du in:
+
+- `docs/crew_konfiguration.adoc` - Vollständige technische Dokumentation
+- `CLAUDE.md` - Entwickler-Kontext für Claude Code
+
+## Ressourcen
+
+- [crewAI Dokumentation](https://docs.crewai.com)
+- [Anthropic Claude](https://www.anthropic.com)
+- [crewAI GitHub](https://github.com/joaomdmoura/crewai)

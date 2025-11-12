@@ -1,4 +1,4 @@
-= CrewAI Konfiguration
+= CrewAI Konfiguration - Technische Referenz
 :doctype: article
 :source-highlighter: highlight.js
 :toc: left
@@ -8,7 +8,7 @@
 
 == Übersicht
 
-Dieses Dokument beschreibt die Konfiguration und Verwendung der CrewAI-Bibliothek im `latest_ai_developmnet`-Projekt. Die Konfiguration ermöglicht die Ausführung von KI-Agenten mit Anthropic Claude als LLM-Provider und speichert das Ergebnis in einer Markdown-Datei.
+Dieses Dokument ist die technische Referenz für die Konfiguration und Implementierung der CrewAI-Integration im Projekt. Für eine Übersicht und Schnellstart siehe `README.md`, für Entwickler-Kontext siehe `CLAUDE.md`.
 
 == Umgebungskonfiguration
 
@@ -152,24 +152,50 @@ Diese Datei enthält die Zusammenfassung der Arbeit der Agenten.
 
 == Abhängigkeiten
 
-Folgende Python-Pakete werden benötigt:
+Folgende Python-Pakete werden benötigt (definiert in `pyproject.toml`):
 
-* `crewai`
-* `python-dotenv`
-* `anthropic`
+* `crewai[tools]>=0.141.0,<1.0.0` - Haupt-Framework
+* `python-dotenv` - Umgebungsvariablen-Management
+* `anthropic` - Anthropic Claude API-Client
 
-== Ausführung
+== Zusätzliche Funktionen
 
-Die Anwendung kann mit folgendem Befehl ausgeführt werden:
+=== Training
 
-[source,bash]
-----
-uv run run_crew
-----
-
-Oder alternativ:
+Training der Crew mit mehreren Iterationen:
 
 [source,bash]
 ----
-.venv/bin/uv run run_crew
+uv run train <iterations> <filename>
 ----
+
+Beispiel:
+[source,bash]
+----
+uv run train 5 training_results.json
+----
+
+=== Replay
+
+Replay einer spezifischen Task-Ausführung:
+
+[source,bash]
+----
+uv run replay <task_id>
+----
+
+=== Testing
+
+Testing der Crew-Performance:
+
+[source,bash]
+----
+uv run test <iterations> <eval_llm>
+----
+
+== Referenzen
+
+* Schnellstart und Installation: Siehe `README.md`
+* Entwickler-Kontext und Architektur: Siehe `CLAUDE.md`
+* crewAI Framework: https://docs.crewai.com
+* Anthropic Claude: https://docs.anthropic.com
